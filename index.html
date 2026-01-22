@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>114-2 英文單字比賽全範圍練習 (200題)</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; max-width: 800px; margin: 0 auto; padding: 20px; background-color: #f4f4f9; }
+        .header { background-color: #2c3e50; color: white; padding: 20px; text-align: center; border-radius: 8px; margin-bottom: 20px; }
+        .question { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .question h3 { margin-top: 0; color: #34495e; }
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        button { padding: 10px; border: 1px solid #ddd; background: #fff; cursor: pointer; border-radius: 5px; transition: 0.3s; text-align: left; }
+        button:hover { background-color: #e8f4fd; }
+        .correct { background-color: #2ecc71 !important; color: white; }
+        .wrong { background-color: #e74c3c !important; color: white; }
+        #result { margin-top: 30px; padding: 20px; background: white; text-align: center; border-radius: 8px; display: none; }
+        .btn-submit { display: block; width: 100%; padding: 15px; background: #2c3e50; color: white; border: none; border-radius: 8px; font-size: 18px; cursor: pointer; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>114-2 英文單字比賽全範圍模擬測驗</h1>
+    <p>範圍：單字編號 1 - 200 (共 200 題)</p>
+</div>
+
+<div id="quiz-container"></div>
+
+<button class="btn-submit" onclick="showResults()">完成並查看分數</button>
+
+<div id="result">
+    <h2>測驗結束！</h2>
+    <p id="score-text" style="font-size: 24px; font-weight: bold;"></p>
+    <button onclick="location.reload()">重新挑戰</button>
+</div>
+
+<script>
+const vocabData = [
+    {n:1, w:"ability", p:"n.", m:"能力"}, {n:2, w:"achieve", p:"V.", m:"達成;實現"}, {n:3, w:"career", p:"n.", m:"職業;生涯"},
+    {n:4, w:"communicate", p:"V.", m:"溝通"}, {n:5, w:"department", p:"n.", m:"部門;系所"}, {n:6, w:"effective", p:"adj.", m:"有效的"},
+    {n:7, w:"experience", p:"n.", m:"經驗"}, {n:8, w:"knowledge", p:"n.", m:"知識"}, {n:9, w:"manager", p:"n.", m:"經理"},
+    {n:10, w:"opportunity", p:"n.", m:"機會"}, {n:11, w:"project", p:"n.", m:"專案;計畫"}, {n:12, w:"responsible", p:"adj.", m:"負責任的"},
+    {n:13, w:"successful", p:"adj.", m:"成功的"}, {n:14, w:"task", p:"п.", m:"任務"}, {n:15, w:"technology", p:"n.", m:"科技"},
+    {n:16, w:"attitude", p:"n.", m:"態度"}, {n:17, w:"schedule", p:"n.", m:"行程表;計畫"}, {n:18, w:"detail", p:"n.", m:"細節"},
+    {n:19, w:"interview", p:"n.", m:"面試;訪談"}, {n:20, w:"quality", p:"n.", m:"品質"}, {n:21, w:"professional", p:"adj.", m:"專業的"},
+    {n:22, w:"progress", p:"n.", m:"進展;進步"}, {n:23, w:"research", p:"n.", m:"研究"}, {n:24, w:"skill", p:"n.", m:"技能"},
+    {n:25, w:"presentation", p:"n.", m:"簡報"}, {n:26, w:"access", p:"V.", m:"取得;進入"}, {n:27, w:"address", p:"n.", m:"地址;演說"},
+    {n:28, w:"behavior", p:"n.", m:"行為"}, {n:29, w:"citizen", p:"n.", m:"公民;市民"}, {n:30, w:"confident", p:"adj.", m:"有信心的"},
+    {n:31, w:"culture", p:"n.", m:"文化"}, {n:32, w:"decision", p:"n.", m:"決定"}, {n:33, w:"education", p:"n.", m:"教育"},
+    {n:34, w:"emotion", p:"n.", m:"情緒"}, {n:35, w:"environment", p:"n.", m:"環境"}, {n:36, w:"health", p:"n.", m:"健康"},
+    {n:37, w:"legal", p:"adj.", m:"法律的"}, {n:38, w:"media", p:"n.", m:"媒體"}, {n:39, w:"public", p:"adj.", m:"公開的;公眾的"},
+    {n:40, w:"respect", p:"V.", m:"尊敬"}, {n:41, w:"style", p:"n.", m:"風格;樣式"}, {n:42, w:"tradition", p:"п.", m:"傳統"},
+    {n:43, w:"community", p:"n.", m:"社區"}, {n:44, w:"global", p:"adj.", m:"全球的"}, {n:45, w:"issue", p:"n.", m:"議題;問題"},
+    {n:46, w:"traffic", p:"n.", m:"交通"}, {n:47, w:"available", p:"adj.", m:"可獲得的;有空的"}, {n:48, w:"convenient", p:"adj.", m:"方便的"},
+    {n:49, w:"independent", p:"adj.", m:"獨立的"}, {n:50, w:"peaceful", p:"adj.", m:"和平的;寧靜的"},
+    {n:51, w:"afford", p:"V.", m:"負擔得起"}, {n:52, w:"balance", p:"n.", m:"平衡;餘額"}, {n:53, w:"consumer", p:"n.", m:"消費者"},
+    {n:54, w:"cost", p:"n.", m:"成本;費用"}, {n:55, w:"credit", p:"n.", m:"信用;學分"}, {n:56, w:"customer", p:"n.", m:"顧客"},
+    {n:57, w:"deal", p:"n.", m:"交易;協議"}, {n:58, w:"demand", p:"n.", m:"需求"}, {n:59, w:"discount", p:"n.", m:"折扣"},
+    {n:60, w:"economy", p:"n.", m:"經濟"}, {n:61, w:"income", p:"п.", m:"收入"}, {n:62, w:"investment", p:"n.", m:"投資"},
+    {n:63, w:"market", p:"n.", m:"市場"}, {n:64, w:"price", p:"n.", m:"價格"}, {n:65, w:"product", p:"п.", m:"產品"},
+    {n:66, w:"profit", p:"n.", m:"利潤"}, {n:67, w:"purchase", p:"V.", m:"購買"}, {n:68, w:"resource", p:"n.", m:"資源"},
+    {n:69, w:"service", p:"n.", m:"服務"}, {n:70, w:"supply", p:"n.", m:"供應"}, {n:71, w:"advertisement", p:"n.", m:"廣告"},
+    {n:72, w:"cash", p:"n.", m:"現金"}, {n:73, w:"export", p:"V.", m:"出口"}, {n:74, w:"factory", p:"n.", m:"工廠"},
+    {n:75, w:"unique", p:"adj.", m:"獨特的"}, {n:76, w:"absolutely", p:"adv.", m:"絕對地"}, {n:77, w:"advantage", p:"n.", m:"優勢;益處"},
+    {n:78, w:"aware", p:"adj.", m:"察覺到的"}, {n:79, w:"creative", p:"adj.", m:"有創造力的"}, {n:80, w:"difficult", p:"adj.", m:"困難的"},
+    {n:81, w:"doubt", p:"n.", m:"懷疑"}, {n:82, w:"essential", p:"adj.", m:"必要的;本質的"}, {n:83, w:"frequent", p:"adj.", m:"頻繁的"},
+    {n:84, w:"general", p:"adj.", m:"一般的;普遍的"}, {n:85, w:"imagination", p:"п.", m:"想像力"}, {n:86, w:"imagine", p:"V.", m:"想像"},
+    {n:87, w:"memory", p:"n.", m:"記憶"}, {n:88, w:"necessary", p:"adj.", m:"必要的"}, {n:89, w:"possible", p:"adj.", m:"可能的"},
+    {n:90, w:"realize", p:"V.", m:"了解;實現"}, {n:91, w:"serious", p:"adj.", m:"嚴肅的;嚴重的"}, {n:92, w:"simple", p:"adj.", m:"簡單的"},
+    {n:93, w:"sudden", p:"adj.", m:"突然的"}, {n:94, w:"various", p:"adj.", m:"各式各樣的"}, {n:95, w:"valuable", p:"adj.", m:"有價值的"},
+    {n:96, w:"instead", p:"adv.", m:"作為替代"}, {n:97, w:"nearly", p:"adv.", m:"幾乎"}, {n:98, w:"primary", p:"adj.", m:"主要的;初級的"},
+    {n:99, w:"total", p:"adj.", m:"總共的"}, {n:100, w:"wisely", p:"adv.", m:"明智地"},
+    {n:101, w:"announce", p:"V.", m:"宣布"}, {n:102, w:"appreciate", p:"V.", m:"欣賞;感激"}, {n:103, w:"compare", p:"V.", m:"比較"},
+    {n:104, w:"connect", p:"V.", m:"連接"}, {n:105, w:"develop", p:"V.", m:"發展;開發"}, {n:106, w:"discover", p:"V.", m:"發現"},
+    {n:107, w:"examine", p:"V.", m:"檢查;考查"}, {n:108, w:"expect", p:"V.", m:"預期;期待"}, {n:109, w:"introduce", p:"V.", m:"介紹"},
+    {n:110, w:"maintain", p:"V.", m:"維持;保養"}, {n:111, w:"mention", p:"V.", m:"提及"}, {n:112, w:"observe", p:"V.", m:"觀察"},
+    {n:113, w:"perform", p:"V.", m:"執行;表演"}, {n:114, w:"predict", p:"V.", m:"預測"}, {n:115, w:"provide", p:"V.", m:"提供"},
+    {n:116, w:"refuse", p:"V.", m:"拒絕"}, {n:117, w:"suggest", p:"V.", m:"建議"}, {n:118, w:"support", p:"V.", m:"支持"},
+    {n:119, w:"transform", p:"V.", m:"改變;轉變"}, {n:120, w:"solve", p:"V.", m:"解決"}, {n:121, w:"gather", p:"V.", m:"聚集;收集"},
+    {n:122, w:"participate", p:"V.", m:"參與"}, {n:123, w:"remind", p:"V.", m:"提醒"}, {n:124, w:"replace", p:"V.", m:"取代"},
+    {n:125, w:"secure", p:"V.", m:"獲得;使安全"}, {n:126, w:"application", p:"n.", m:"應用程式;申請"}, {n:127, w:"browser", p:"n.", m:"瀏覽器"},
+    {n:128, w:"channel", p:"n.", m:"頻道;管道"}, {n:129, w:"digital", p:"adj.", m:"數位的"}, {n:130, w:"download", p:"V.", m:"下載"},
+    {n:131, w:"function", p:"n.", m:"功能"}, {n:132, w:"internet", p:"п.", m:"網際網路"}, {n:133, w:"message", p:"п.", m:"訊息"},
+    {n:134, w:"network", p:"n.", m:"網路"}, {n:135, w:"online", p:"adj.", m:"線上的"}, {n:136, w:"search", p:"V.", m:"搜尋"},
+    {n:137, w:"software", p:"n.", m:"軟體"}, {n:138, w:"stream", p:"V.", m:"串流"}, {n:139, w:"website", p:"n.", m:"網站"},
+    {n:140, w:"update", p:"V.", m:"更新"}, {n:141, w:"access", p:"n.", m:"存取"}, {n:142, w:"feature", p:"n.", m:"特色;功能"},
+    {n:143, w:"link", p:"n.", m:"連結"}, {n:144, w:"account", p:"n.", m:"帳戶"}, {n:145, w:"device", p:"n.", m:"裝置"},
+    {n:146, w:"amount", p:"n.", m:"數量;總額"}, {n:147, w:"average", p:"n.", m:"平均"}, {n:148, w:"centimeter", p:"n.", m:"公分"},
+    {n:149, w:"double", p:"adj.", m:"雙倍的"}, {n:150, w:"entire", p:"adj.", m:"整個的"}, {n:151, w:"equal", p:"adj.", m:"相等的"},
+    {n:152, w:"measure", p:"V.", m:"測量"}, {n:153, w:"minimum", p:"n.", m:"最小量"}, {n:154, w:"percent", p:"n.", m:"百分比"},
+    {n:155, w:"volume", p:"n.", m:"容積;音量"}, {n:156, w:"character", p:"п.", m:"性格;角色"}, {n:157, w:"constant", p:"adj.", m:"穩定的;不斷的"},
+    {n:158, w:"distinct", p:"adj.", m:"明顯不同的"}, {n:159, w:"familiar", p:"adj.", m:"熟悉的"}, {n:160, w:"formal", p:"adj.", m:"正式的"},
+    {n:161, w:"gentle", p:"adj.", m:"溫和的;輕柔的"}, {n:162, w:"loyal", p:"adj.", m:"忠誠的"}, {n:163, w:"permanent", p:"adj.", m:"永久的"},
+    {n:164, w:"positive", p:"adj.", m:"正面的;積極的"}, {n:165, w:"relative", p:"adj.", m:"相對的;親戚"}, {n:166, w:"similar", p:"adj.", m:"相似的"},
+    {n:167, w:"straight", p:"adj.", m:"直的;正直的"}, {n:168, w:"typical", p:"adj.", m:"典型的"}, {n:169, w:"unique", p:"adj.", m:"獨特的"},
+    {n:170, w:"wide", p:"adj.", m:"寬闊的"}, {n:171, w:"argument", p:"n.", m:"爭論;論點"}, {n:172, w:"basis", p:"n.", m:"基礎;根據"},
+    {n:173, w:"damage", p:"n.", m:"損害"}, {n:174, w:"emotion", p:"n.", m:"情緒"}, {n:175, w:"effort", p:"n.", m:"努力"},
+    {n:176, w:"failure", p:"n.", m:"失敗"}, {n:177, w:"guarantee", p:"V.", m:"保證"}, {n:178, w:"image", p:"n.", m:"形象;圖像"},
+    {n:179, w:"material", p:"n.", m:"材料;原料"}, {n:180, w:"method", p:"n.", m:"方法"}, {n:181, w:"moral", p:"adj.", m:"道德的"},
+    {n:182, w:"opinion", p:"n.", m:"意見"}, {n:183, w:"source", p:"n.", m:"來源"}, {n:184, w:"standard", p:"n.", m:"標準"},
+    {n:185, w:"statement", p:"п.", m:"聲明;陳述"}, {n:186, w:"victory", p:"п.", m:"勝利"}, {n:187, w:"weapon", p:"n.", m:"武器"},
+    {n:188, w:"purpose", p:"n.", m:"目的"}, {n:189, w:"system", p:"п.", m:"系統"}, {n:190, w:"tradition", p:"n.", m:"傳統"},
+    {n:191, w:"affect", p:"V.", m:"影響"}, {n:192, w:"consider", p:"V.", m:"考慮"}, {n:193, w:"express", p:"V.", m:"表達"},
+    {n:194, w:"focus", p:"V.", m:"聚焦"}, {n:195, w:"involve", p:"V.", m:"涉及;包含"}, {n:196, w:"prevent", p:"V.", m:"預防;阻止"},
+    {n:197, w:"claim", p:"V.", m:"宣稱;要求"}, {n:198, w:"establish", p:"V.", m:"建立"}, {n:199, w:"figure out", p:"phr.", m:"想出;理解"},
+    {n:200, w:"rely on", p:"phr.", m:"依賴"}
+];
+
+let correctCount = 0;
+
+function initQuiz() {
+    const container = document.getElementById('quiz-container');
+    vocabData.forEach((item, index) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question';
+        qDiv.innerHTML = `<h3>第 ${item.n} 題：${item.m} (${item.p})</h3>`;
+        
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'options';
+        
+        let options = generateOptions(item.w);
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = function() { checkAnswer(this, item.w, qDiv); };
+            optionsDiv.appendChild(btn);
+        });
+        
+        qDiv.appendChild(optionsDiv);
+        container.appendChild(qDiv);
+    });
+}
+
+function generateOptions(correct) {
+    let opts = [correct];
+    while(opts.length < 4) {
+        let rand = vocabData[Math.floor(Math.random() * vocabData.length)].w;
+        if(!opts.includes(rand)) opts.push(rand);
+    }
+    return opts.sort(() => Math.random() - 0.5);
+}
+
+function checkAnswer(btn, correct, parent) {
+    const allBtns = parent.querySelectorAll('button');
+    allBtns.forEach(b => b.disabled = true);
+    
+    if(btn.innerText === correct) {
+        btn.classList.add('correct');
+        correctCount++;
+    } else {
+        btn.classList.add('wrong');
+        allBtns.forEach(b => {
+            if(b.innerText === correct) b.classList.add('correct');
+        });
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-container').style.display = 'none';
+    document.querySelector('.btn-submit').style.display = 'none';
+    const resultDiv = document.getElementById('result');
+    resultDiv.style.display = 'block';
+    document.getElementById('score-text').innerText = `您的得分：${correctCount} / 200 (正確率: ${(correctCount/200*100).toFixed(1)}%)`;
+    window.scrollTo(0, 0);
+}
+
+initQuiz();
+</script>
+</body>
+</html>
